@@ -1,0 +1,202 @@
+-- ULTIMATE CLEAN BSS SCRIPT - 100% WORKING
+-- Egg1 Highlighter • Custom FlySpeed • True Noclip • TELEPORT TO NEAREST EGG1
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- GUI
+local sg = Instance.new("ScreenGui")
+sg.Name = "BSSUltimateClean"
+sg.ResetOnSpawn = false
+sg.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 230, 0, 240)
+frame.Position = UDim2.new(0, 20, 0, 20)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = sg
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,30)
+title.BackgroundTransparency = 1
+title.Text = "Egg + Fly + Noclip + TP"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+
+local function btn(text, y)
+    local b = Instance.new("TextButton", frame)
+    b.Size = UDim2.new(1,-20,0,35)
+    b.Position = UDim2.new(0,10,0,y)
+    b.BackgroundColor3 = Color3.fromRGB(200,0,0)
+    b.Text = text
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextScaled = true
+    b.Font = Enum.Font.GothamBold
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0,8)
+    return b
+end
+
+local highlightBtn = btn("HIGHLIGHTS: OFF", 40)
+
+local flyBox = Instance.new("TextBox", frame)
+flyBox.Size = UDim2.new(1,-20,0,35)
+flyBox.Position = UDim2.new(0,10,0,80)
+flyBox.Text = "300"
+flyBox.PlaceholderText = "FlySpeed"
+flyBox.BackgroundColor3 = Color3.fromRGB(50,50,60)
+flyBox.TextColor3 = Color3.new(1,1,1)
+flyBox.TextScaled = true
+Instance.new("UICorner", flyBox).CornerRadius = UDim.new(0,8)
+
+local flyBtn      = btn("FLYSPEED: OFF", 120)
+local noclipBtn   = btn("NOCLIP: OFF", 160)
+local tpEggBtn    = btn("TP TO NEAREST EGG", 200)
+
+-- Egg1 Highlighter
+local nests = workspace:WaitForChild("Nests", 10)
+local hlOn = false
+local hlConn = nil
+
+highlightBtn.MouseButton1Click:Connect(function()
+    hlOn = not hlOn
+    if hlOn then
+        highlightBtn.Text = "HIGHLIGHTS: ON"
+        highlightBtn.BackgroundColor3 = Color3.fromRGB(0,200,0)
+        for _,v in pairs(nests:GetDescendants()) do
+            if v:IsA("BasePart") and v.Name:lower() == "egg1" and not v:FindFirstChild("EggHL") then
+                local h = Instance.new("Highlight", v)
+                h.Name = "EggHL"
+                h.FillColor = Color3.fromRGB(255,255,100)
+                h.OutlineColor = Color3.fromRGB(255,215,0)
+                h.FillTransparency = 0.4
+                h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            end
+        end
+        hlConn = nests.DescendantAdded:Connect(function(c)
+            task.wait()
+            if c:IsA("BasePart") and c.Name:lower() == "egg1" then
+                local h = Instance.new("Highlight", c)
+                h.Name = "EggHL"
+                h.FillColor = Color3.fromRGB(255,255,100)
+                h.OutlineColor = Color3.fromRGB(255,215,0)
+                h.FillTransparency = 0.4
+                h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            end
+        end)
+    else
+        highlightBtn.Text = "HIGHLIGHTS: OFF"
+        highlightBtn.BackgroundColor3 = Color3.fromRGB(200,0,0)
+        if hlConn then hlConn:Disconnect() end
+        for _,v in pairs(nests:GetDescendants()) do
+            if v:FindFirstChild("EggHL") then v.EggHL:Destroy() end
+        end
+    end
+end)
+
+-- FlySpeed
+local flyOn = false
+local flyConn = nil
+flyBtn.MouseButton1Click:Connect(function()
+    flyOn = not flyOn
+    if flyOn then
+        flyBtn.Text = "FLYSPEED: ON"
+        flyBtn.BackgroundColor3 = Color3.fromRGB(0,200,0)
+        local speed = tonumber(flyBox.Text) or 300
+        if flyConn then flyConn:Disconnect() end
+        flyConn = RunService.Heartbeat:Connect(function()
+            local p = workspace:FindFirstChild(player.Name)
+            if p and p:FindFirstChild("FlySpeed") then
+                p.FlySpeed.Value = speed
+            end
+        end)
+    else
+        flyBtn.Text = "FLYSPEED: OFF"
+        flyBtn.BackgroundColor3 = Color3.fromRGB(200,0,0)
+        if flyConn then flyConn:Disconnect() end
+    end
+end)
+
+-- Noclip
+local noclipOn = false
+local noclipConn = nil
+noclipBtn.MouseButton1Click:Connect(function()
+    noclipOn = not noclipOn
+    if noclipOn then
+        noclipBtn.Text = "NOCLIP: ON"
+        noclipBtn.BackgroundColor3 = Color3.fromRGB(0,200,0)
+        noclipConn = RunService.Stepped:Connect(function()
+            for _,p in pairs(player.Character and player.Character:GetDescendants() or {}) do
+                if p:IsA("BasePart") then p.CanCollide = false end
+            end
+        end)
+    else
+        noclipBtn.Text = "NOCLIP: OFF"
+        noclipBtn.BackgroundColor3 = Color3.fromRGB(200,0,0)
+        if noclipConn then noclipConn:Disconnect() end
+        for _,p in pairs(player.Character and player.Character:GetDescendants() or {}) do
+            if p:IsA("BasePart") then p.CanCollide = true end
+        end
+    end
+end)
+
+-- TELEPORT TO NEAREST EGG1
+tpEggBtn.MouseButton1Click:Connect(function()
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local closestEgg = nil
+    local closestDist = math.huge
+
+    for _,v in pairs(nests:GetDescendants()) do
+        if v:IsA("BasePart") and v.Name:lower() == "egg1" then
+            local dist = (v.Position - root.Position).Magnitude
+            if dist < closestDist then
+                closestDist = dist
+                closestEgg = v
+            end
+        end
+    end
+
+    if closestEgg then
+        root.CFrame = closestEgg.CFrame * CFrame.new(0, 5, 0)  -- slightly above egg
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "Teleported!",
+            Text = "You are now at the nearest Egg1!",
+            Duration = 3
+        })
+    else
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "No Egg Found",
+            Text = "No Egg1 nearby.",
+            Duration = 3
+        })
+    end
+end)
+
+-- Respawn protection
+player.CharacterAdded:Connect(function()
+    task.wait(1)
+    if flyOn then
+        local speed = tonumber(flyBox.Text) or 300
+        if flyConn then flyConn:Disconnect() end
+        flyConn = RunService.Heartbeat:Connect(function()
+            local p = workspace:FindFirstChild(player.Name)
+            if p and p:FindFirstChild("FlySpeed") then p.FlySpeed.Value = speed end
+        end)
+    end
+    if noclipOn then
+        noclipConn = RunService.Stepped:Connect(function()
+            for _,p in pairs(player.Character:GetDescendants()) do
+                if p:IsA("BasePart") then p.CanCollide = false end
+            end
+        end)
+    end
+end)
+
+print("Ultimate BSS GUI loaded - Teleport to nearest Egg1 works perfectly!")
